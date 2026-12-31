@@ -10,21 +10,26 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import coil.compose.AsyncImage
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
+
+private const val GOKU_IMAGE = "https://dragonball-api.com/characters/goku_normal.webp"
 
 private data class TitleItem(val name: String, val type: String, val genre: String, val year: String, val description: String)
 
@@ -55,6 +60,8 @@ private fun AnimeFlixApp() {
     var search by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf("Todos") }
     var selected by remember { mutableStateOf<TitleItem?>(null) }
+    var profileOpen by remember { mutableStateOf(false) }
+    var profileName by remember { mutableStateOf("Meu perfil") }
     val bg = Color(0xFF090910)
     val purple = Color(0xFF8B5CF6)
     val filtered = catalog.filter {
@@ -83,8 +90,18 @@ private fun AnimeFlixApp() {
             } else {
                 Column {
                     Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
-                        Text("ANIMEFLIX", color = purple, fontSize = 27.sp, fontWeight = FontWeight.Black)
-                        Text("Filmes, séries e animes em um só lugar", color = Color.LightGray, fontSize = 13.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("ANIMEFLIX", color = purple, fontSize = 27.sp, fontWeight = FontWeight.Black)
+                                Text("Filmes, séries e animes em um só lugar", color = Color.LightGray, fontSize = 13.sp)
+                            }
+                            AsyncImage(
+                                model = GOKU_IMAGE,
+                                contentDescription = "Foto de perfil do Goku",
+                                modifier = Modifier.size(54.dp).clip(CircleShape).background(Color(0xFF29203D))
+                                    .clickable { profileOpen = true }
+                            )
+                        }
                         Spacer(Modifier.height(14.dp))
                         OutlinedTextField(
                             value = search, onValueChange = { search = it },
@@ -129,13 +146,44 @@ private fun AnimeFlixApp() {
                     }
                 }
             }
+
+            if (profileOpen) {
+                AlertDialog(
+                    onDismissRequest = { profileOpen = false },
+                    containerColor = Color(0xFF191725),
+                    title = { Text("Meu perfil", color = Color.White) },
+                    text = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                            AsyncImage(
+                                model = GOKU_IMAGE,
+                                contentDescription = "Goku",
+                                modifier = Modifier.size(116.dp).clip(CircleShape)
+                            )
+                            Spacer(Modifier.height(14.dp))
+                            OutlinedTextField(
+                                value = profileName,
+                                onValueChange = { profileName = it },
+                                label = { Text("Nome do perfil") },
+                                singleLine = true
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text("Sua foto de perfil é do Goku!", color = Color.LightGray, fontSize = 13.sp)
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { profileOpen = false }) { Text("Salvar", color = purple) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { profileOpen = false }) { Text("Fechar", color = Color.LightGray) }
+                    }
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun AdBanner() {
-    val context = LocalContext.current
     AndroidView(
         modifier = Modifier.fillMaxWidth().height(60.dp),
         factory = {
