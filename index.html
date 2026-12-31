@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090f">
+  <meta name="description" content="AnimeFlix — descubra animes, acompanhe temporadas e organize sua lista.">
+  <title>AnimeFlix — Seu universo anime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="AnimeFlix início"><span class="brand-mark">A</span><span>anime<span class="brand-accent">flix</span></span></a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-link active" data-view="home">Início</button>
+        <button class="nav-link" data-view="explore">Explorar</button>
+        <button class="nav-link" data-view="favorites">Minha lista</button>
+      </nav>
+      <div class="top-actions">
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar animes..." autocomplete="off"><kbd>/</kbd></label>
+        <button class="avatar" id="profileButton" aria-label="Perfil">I</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="hero">
+        <div class="hero-shade"></div>
+        <div class="hero-content">
+          <div class="eyebrow"><span class="live-dot"></span> DESTAQUE DA SEMANA</div>
+          <p class="hero-kicker">UMA JORNADA INESQUECÍVEL</p>
+          <h1>ONE PIECE</h1>
+          <div class="hero-meta"><span class="tag tag-filled">Destaque</span><span>★★★★★ 9.8</span><span>Anime</span><span>Fantasia · Aventura</span></div>
+          <p class="hero-description">Acompanhe Monkey D. Luffy e sua tripulação em uma aventura pelos mares em busca do maior tesouro do mundo: o lendário One Piece.</p>
+          <div class="hero-buttons"><button class="primary-button" id="heroDetails">Ver detalhes <span>→</span></button><button class="secondary-button" id="heroFavorite">＋ Minha lista</button></div>
+        </div>
+        <div class="hero-counter"><span>01</span><i></i> 04</div>
+      </section>
+
+      <section class="content-section" id="continueSection">
+        <div class="section-heading"><div><p class="section-overline">ESCOLHIDOS PARA VOCÊ</p><h2>Em alta agora</h2></div><button class="text-button" data-view="explore">Ver catálogo <span>→</span></button></div>
+        <div class="anime-grid" id="trendingGrid"></div>
+      </section>
+
+      <section class="content-section">
+        <div class="section-heading"><div><p class="section-overline">ENCONTRE SUA PRÓXIMA HISTÓRIA</p><h2>Explore por gênero</h2></div></div>
+        <div class="genre-list" id="genreList">
+          <button class="genre-chip selected" data-genre="Todos">Todos</button>
+          <button class="genre-chip" data-genre="Ação">⚔ Ação</button>
+          <button class="genre-chip" data-genre="Aventura">🌊 Aventura</button>
+          <button class="genre-chip" data-genre="Fantasia">✦ Fantasia</button>
+          <button class="genre-chip" data-genre="Comédia">☀ Comédia</button>
+          <button class="genre-chip" data-genre="Drama">♡ Drama</button>
+          <button class="genre-chip" data-genre="Esportes">🏆 Esportes</button>
+        </div>
+      </section>
+
+      <section class="content-section catalog-section" id="catalogSection">
+        <div class="section-heading"><div><p class="section-overline" id="catalogOverline">SEU PRÓXIMO VÍCIO</p><h2 id="catalogTitle">Mais animes para descobrir</h2></div><span class="result-count" id="resultCount"></span></div>
+        <div class="anime-grid" id="catalogGrid"></div>
+        <div class="empty-state hidden" id="emptyState"><span>⌕</span><h3>Nenhum anime encontrado</h3><p>Tente outro nome ou escolha um gênero diferente.</p><button class="secondary-button" id="clearFilters">Limpar filtros</button></div>
+      </section>
+    </main>
+
+    <footer><a class="brand footer-brand" href="#"><span class="brand-mark">A</span><span>anime<span class="brand-accent">flix</span></span></a><p>Seu universo anime, em um só lugar.</p><span class="footer-note">Catálogo demonstrativo · 2026</span></footer>
+  </div>
+
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <article class="detail-modal">
+      <button class="modal-close" id="closeModal" aria-label="Fechar">×</button>
+      <div class="modal-art" id="modalArt"><span class="modal-art-title" id="modalArtTitle"></span></div>
+      <div class="modal-body"><div class="eyebrow">FICHA DO ANIME</div><h2 id="modalTitle"></h2><div class="modal-meta" id="modalMeta"></div><p id="modalDescription"></p><div class="detail-columns"><div><span class="detail-label">GÊNEROS</span><p id="modalGenres"></p></div><div><span class="detail-label">TEMPORADAS</span><p id="modalSeasons"></p></div><div><span class="detail-label">EPISÓDIOS</span><p id="modalEpisodes"></p></div></div><button class="primary-button" id="modalFavorite">＋ Adicionar à minha lista</button><p class="availability-note">Informações e catálogo demonstrativo. A reprodução de episódios depende de fontes oficiais e autorizadas.</p></div>
+    </article>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
