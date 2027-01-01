@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Microsoft.Web.WebView2.Wpf;
 
 namespace AnimeFlix.Windows;
 
@@ -13,6 +14,12 @@ public partial class MainWindow : Window
 {
     private const string GokuImageUrl = "https://dragonball-api.com/characters/goku_normal.webp";
     private static readonly HttpClient Http = new();
+    private readonly List<VideoItem> _officialVideos = new()
+    {
+        new("Classroom of the Elite — Episódio 1", "Fej2Z0SqAiM", "Legendado • Crunchyroll Brasil"),
+        new("That Time I Got Reincarnated as a Slime — Episódio 1", "4E7aT9fXwN8", "Legendado • Crunchyroll Brasil")
+    };
+
     private readonly List<TitleItem> _catalog = new()
     {
         new("One Piece", "Anime", "Aventura", "1999", "Acompanhe Luffy e sua tripulação em busca do maior tesouro dos mares."),
@@ -92,6 +99,72 @@ public partial class MainWindow : Window
             });
         }
 
+        TitlesPanel.Children.Add(new TextBlock
+        {
+            Text = "EPISÓDIOS OFICIAIS GRÁTIS",
+            Foreground = new SolidColorBrush(Color.FromRgb(164, 122, 255)),
+            FontSize = 16,
+            FontWeight = FontWeights.Bold,
+            Margin = new Thickness(0, 10, 0, 6)
+        });
+        TitlesPanel.Children.Add(new TextBlock
+        {
+            Text = "Vídeos publicados pelo canal oficial Crunchyroll Brasil",
+            Foreground = Brushes.LightGray,
+            FontSize = 12,
+            Margin = new Thickness(0, 0, 0, 10)
+        });
+
+        foreach (var video in _officialVideos.Where(v => string.IsNullOrWhiteSpace(term) || v.Name.Contains(term, StringComparison.OrdinalIgnoreCase)))
+        {
+            var videoCard = new Border
+            {
+                Background = new SolidColorBrush(Color.FromRgb(35, 27, 52)),
+                CornerRadius = new CornerRadius(15),
+                Padding = new Thickness(15),
+                Margin = new Thickness(0, 0, 0, 10),
+                Cursor = Cursors.Hand
+            };
+            var videoRow = new StackPanel { Orientation = Orientation.Horizontal };
+            videoRow.Children.Add(new TextBlock
+            {
+                Text = "▶",
+                Foreground = new SolidColorBrush(Color.FromRgb(178, 139, 255)),
+                FontSize = 24,
+                Width = 45,
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            var videoInfo = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            videoInfo.Children.Add(new TextBlock { Text = video.Name, Foreground = Brushes.White, FontSize = 15, FontWeight = FontWeights.SemiBold });
+            videoInfo.Children.Add(new TextBlock { Text = video.Language, Foreground = Brushes.LightGray, FontSize = 11, Margin = new Thickness(0, 4, 0, 0) });
+            videoRow.Children.Add(videoInfo);
+            videoCard.Child = videoRow;
+            videoCard.MouseLeftButtonUp += (_, _) => OpenVideo(video);
+            TitlesPanel.Children.Add(videoCard);
+        }
+
+        TitlesPanel.Children.Add(new TextBlock
+        {
+            Text = "MAIS SERVIÇOS DE STREAMING",
+            Foreground = new SolidColorBrush(Color.FromRgb(164, 122, 255)),
+            FontSize = 15,
+            FontWeight = FontWeights.Bold,
+            Margin = new Thickness(0, 12, 0, 8)
+        });
+        var providerRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 16) };
+        providerRow.Children.Add(CreateProviderButton("Plex — Animes grátis", "https://watch.plex.tv/pt-BR/on-demand/category/anime"));
+        providerRow.Children.Add(CreateProviderButton("Mercado Play", "https://play.mercadolivre.com.br/"));
+        providerRow.Children.Add(CreateProviderButton("JustWatch", "https://www.justwatch.com/br"));
+        TitlesPanel.Children.Add(providerRow);
+        TitlesPanel.Children.Add(new TextBlock
+        {
+            Text = "CATÁLOGO",
+            Foreground = new SolidColorBrush(Color.FromRgb(164, 122, 255)),
+            FontSize = 15,
+            FontWeight = FontWeights.Bold,
+            Margin = new Thickness(0, 4, 0, 10)
+        });
+
         foreach (var item in matches)
         {
             var card = new Border
@@ -136,6 +209,83 @@ public partial class MainWindow : Window
             card.MouseLeftButtonUp += (_, _) => OpenDetails(item);
             TitlesPanel.Children.Add(card);
         }
+    }
+
+
+    private static Button CreateProviderButton(string label, string url)
+    {
+        var button = new Button
+        {
+            Content = label,
+            Padding = new Thickness(12, 9, 12, 9),
+            Margin = new Thickness(0, 0, 8, 0),
+            Background = new SolidColorBrush(Color.FromRgb(36, 30, 50)),
+            Foreground = Brushes.White,
+            BorderBrush = new SolidColorBrush(Color.FromRgb(91, 70, 125)),
+            Cursor = Cursors.Hand
+        };
+        button.Click += (_, _) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        return button;
+    }
+
+    private void OpenVideo(VideoItem video)
+    {
+        var viewer = new Window
+        {
+            Title = video.Name,
+            Owner = this,
+            Width = 1050,
+            Height = 700,
+            MinWidth = 720,
+            MinHeight = 480,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = new SolidColorBrush(Color.FromRgb(9, 9, 16)),
+            Foreground = Brushes.White
+        };
+
+        var layout = new DockPanel { Margin = new Thickness(16) };
+        var header = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 0, 0, 12) };
+        var heading = new StackPanel();
+        heading.Children.Add(new TextBlock { Text = video.Name, FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
+        heading.Children.Add(new TextBlock { Text = video.Language + " • Player oficial do YouTube", FontSize = 12, Foreground = Brushes.LightGray, Margin = new Thickness(0, 4, 0, 0) });
+        DockPanel.SetDock(heading, Dock.Left);
+        header.Children.Add(heading);
+
+        var openButton = new Button
+        {
+            Content = "Abrir no YouTube",
+            Padding = new Thickness(12, 8, 12, 8),
+            Background = new SolidColorBrush(Color.FromRgb(117, 70, 200)),
+            Foreground = Brushes.White,
+            BorderThickness = new Thickness(0),
+            Margin = new Thickness(12, 0, 0, 0),
+            Cursor = Cursors.Hand
+        };
+        openButton.Click += (_, _) => Process.Start(new ProcessStartInfo("https://www.youtube.com/watch?v=" + video.VideoId) { UseShellExecute = true });
+        DockPanel.SetDock(openButton, Dock.Right);
+        header.Children.Add(openButton);
+        DockPanel.SetDock(header, Dock.Top);
+        layout.Children.Add(header);
+
+        var webView = new WebView2();
+        layout.Children.Add(webView);
+        viewer.Content = layout;
+
+        viewer.Loaded += async (_, _) =>
+        {
+            try
+            {
+                await webView.EnsureCoreWebView2Async();
+                webView.Source = new Uri("https://www.youtube.com/embed/" + video.VideoId + "?playsinline=1&rel=0");
+            }
+            catch
+            {
+                MessageBox.Show(
+                    "Não foi possível iniciar o player integrado. Confira se o Microsoft Edge WebView2 Runtime está instalado. Você também pode abrir o vídeo no YouTube.",
+                    "Player indisponível", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        };
+        viewer.ShowDialog();
     }
 
     private void OpenDetails(TitleItem item)
@@ -219,5 +369,6 @@ public partial class MainWindow : Window
         try { File.WriteAllText(ProfilePath, name); } catch { /* O app continua funcionando sem salvar preferências. */ }
     }
 
+    private sealed record VideoItem(string Name, string VideoId, string Language);
     private sealed record TitleItem(string Name, string Type, string Genre, string Year, string Description);
 }
