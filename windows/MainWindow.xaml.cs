@@ -382,6 +382,6 @@ public partial class MainWindow : Window
         try { File.WriteAllText(ProfilePath, name); } catch { /* O app continua funcionando sem salvar preferências. */ }
     }
 
-    private sealed record VideoItem(string Name, string VideoId, string Language);
+    private sealed record VideoItem(string Name, string Show, string VideoId, string Language);
     private sealed record TitleItem(string Name, string Type, string Genre, string Year, string Description);
 }
