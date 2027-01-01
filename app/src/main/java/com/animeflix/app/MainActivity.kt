@@ -50,6 +50,9 @@ private val catalog = listOf(
     TitleItem("Naruto Shippuden", "Anime", "Aventura", "2007", "Naruto continua sua jornada para se tornar Hokage."),
     TitleItem("Attack on Titan", "Anime", "Drama", "2013", "A humanidade luta para sobreviver cercada por titãs."),
     TitleItem("Spy x Family", "Anime", "Comédia", "2022", "Uma família improvável esconde segredos e vive missões."),
+    TitleItem("The Beginning After the End", "Anime", "Fantasia", "2026", "Arthur Leywin renasce em um continente mágico e começa uma nova vida."),
+    TitleItem("My Dress-Up Darling", "Anime", "Romance", "2022", "Wakana e Marin descobrem juntos o mundo do cosplay."),
+    TitleItem("Hana-Kimi", "Anime", "Comédia", "2026", "Mizuki se transfere para uma escola masculina para ficar perto de seu ídolo."),
     TitleItem("Interestelar", "Filme", "Ficção científica", "2014", "Uma equipe viaja pelo espaço em busca de um futuro para a humanidade."),
     TitleItem("A Origem", "Filme", "Suspense", "2010", "Um especialista invade sonhos para realizar uma missão impossível."),
     TitleItem("Stranger Things", "Série", "Mistério", "2016", "Um grupo de amigos encontra fenômenos sobrenaturais em sua cidade."),
@@ -181,7 +184,10 @@ private fun AnimeFlixApp() {
                         item { Text("CATÁLOGO", color = purple, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                         items(filtered) { item ->
                             Card(
-                                modifier = Modifier.fillMaxWidth().clickable { selected = item },
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    val playable = officialVideos.firstOrNull { it.show == item.name }
+                                    if (playable != null) selectedVideo = playable else selected = item
+                                },
                                 colors = CardDefaults.cardColors(containerColor = Color(0xFF191725)),
                                 shape = RoundedCornerShape(16.dp)
                             ) {
@@ -272,8 +278,8 @@ private fun OfficialYouTubePlayer(videoId: String, modifier: Modifier = Modifier
                     view: WebView?,
                     request: android.webkit.WebResourceRequest?
                 ): Boolean {
-                    // Keep player navigation in the embedded WebView instead of opening YouTube externally.
                     val host = request?.url?.host.orEmpty()
+                    // Keep YouTube player navigation inside this WebView; never launch another app.
                     return host.isNotEmpty() && host != "youtube.com" &&
                         !host.endsWith(".youtube.com") && host != "youtube-nocookie.com" &&
                         !host.endsWith(".youtube-nocookie.com")
