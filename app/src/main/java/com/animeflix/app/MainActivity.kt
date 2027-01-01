@@ -38,8 +38,9 @@ private data class TitleItem(val name: String, val type: String, val genre: Stri
 private data class VideoItem(val name: String, val show: String, val videoId: String, val language: String)
 
 private val officialVideos = listOf(
-    VideoItem("Episódio 1 — Classroom of the Elite", "Classroom of the Elite", "Fej2Z0SqAiM", "Legendado • Crunchyroll Brasil"),
-    VideoItem("Episódio 1 — That Time I Got Reincarnated as a Slime", "That Time I Got Reincarnated as a Slime", "4E7aT9fXwN8", "Legendado • Crunchyroll Brasil")
+    VideoItem("The Beginning After the End — Episódio 1", "The Beginning After the End", "38HUKzKrA7Q", "Episódio completo • Crunchyroll Brasil"),
+    VideoItem("My Dress-Up Darling — Episódio 1", "My Dress-Up Darling", "RwrRr3NJ4gs", "Episódio • Crunchyroll Brasil"),
+    VideoItem("Hana-Kimi — Episódio 1", "Hana-Kimi", "-seAxviwepg", "Episódio • Crunchyroll Brasil")
 )
 
 private val catalog = listOf(
@@ -91,16 +92,10 @@ private fun AnimeFlixApp() {
                     Spacer(Modifier.height(14.dp))
                     OfficialYouTubePlayer(videoId = selectedVideo!!.videoId, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
                     Spacer(Modifier.height(12.dp))
-                    Text("Vídeo publicado pelo canal oficial da Crunchyroll Brasil. A reprodução acontece pelo player do YouTube.",
+                    Text("Player integrado do AnimeFlix. O episódio abre nesta tela, sem mandar você para outro aplicativo.",
                         color = Color.LightGray, fontSize = 13.sp)
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=" + selectedVideo!!.videoId)))
-                    }) { Text("Abrir no YouTube") }
-                    OutlinedButton(onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.crunchyroll.com/pt-br/")))
-                    }) { Text("Ver opções de download no app oficial") }
-                    Text("Downloads offline dependem do serviço, do título e do plano. O AnimeFlix não copia vídeos do YouTube.",
+                    Text("A disponibilidade de reprodução incorporada depende das permissões do vídeo publicadas pelo canal.",
                         color = Color.Gray, fontSize = 11.sp)
                 }
             } else if (selected != null) {
@@ -269,15 +264,29 @@ private fun OfficialYouTubePlayer(videoId: String, modifier: Modifier = Modifier
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
+            settings.javaScriptCanOpenWindowsAutomatically = false
+            settings.setSupportMultipleWindows(false)
             webChromeClient = WebChromeClient()
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: android.webkit.WebResourceRequest?
+                ): Boolean {
+                    // Keep player navigation in the embedded WebView instead of opening YouTube externally.
+                    val host = request?.url?.host.orEmpty()
+                    return host.isNotEmpty() && host != "youtube.com" &&
+                        !host.endsWith(".youtube.com") && host != "youtube-nocookie.com" &&
+                        !host.endsWith(".youtube-nocookie.com")
+                }
+            }
+            android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             val html = """
                 <!doctype html>
                 <html><head><meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <style>html,body{margin:0;padding:0;background:#000;width:100%;height:100%;overflow:hidden}
                 iframe{border:0;width:100%;height:100%}</style></head>
-                <body><iframe src="https://www.youtube.com/embed/$videoId?playsinline=1&rel=0"
-                title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                <body><iframe src="https://www.youtube.com/embed/$videoId?autoplay=1&playsinline=1&controls=1&rel=0&fs=1"
+                title="AnimeFlix player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></body></html>
             """.trimIndent()
             loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "UTF-8", null)
