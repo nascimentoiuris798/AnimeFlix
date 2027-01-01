@@ -16,8 +16,9 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new();
     private readonly List<VideoItem> _officialVideos = new()
     {
-        new("Classroom of the Elite — Episódio 1", "Fej2Z0SqAiM", "Legendado • Crunchyroll Brasil"),
-        new("That Time I Got Reincarnated as a Slime — Episódio 1", "4E7aT9fXwN8", "Legendado • Crunchyroll Brasil")
+        new("The Beginning After the End — Episódio 1", "The Beginning After the End", "38HUKzKrA7Q", "Episódio completo • Crunchyroll Brasil"),
+        new("My Dress-Up Darling — Episódio 1", "My Dress-Up Darling", "RwrRr3NJ4gs", "Episódio • Crunchyroll Brasil"),
+        new("Hana-Kimi — Episódio 1", "Hana-Kimi", "-seAxviwepg", "Episódio • Crunchyroll Brasil")
     };
 
     private readonly List<TitleItem> _catalog = new()
@@ -28,6 +29,9 @@ public partial class MainWindow : Window
         new("Naruto Shippuden", "Anime", "Aventura", "2007", "Naruto continua sua jornada para se tornar Hokage."),
         new("Attack on Titan", "Anime", "Drama", "2013", "A humanidade luta para sobreviver cercada por titãs."),
         new("Spy x Family", "Anime", "Comédia", "2022", "Uma família improvável esconde segredos e vive missões."),
+        new("The Beginning After the End", "Anime", "Fantasia", "2026", "Arthur Leywin renasce em um continente mágico e começa uma nova vida."),
+        new("My Dress-Up Darling", "Anime", "Romance", "2022", "Wakana e Marin descobrem juntos o mundo do cosplay."),
+        new("Hana-Kimi", "Anime", "Comédia", "2026", "Mizuki se transfere para uma escola masculina para ficar perto de seu ídolo."),
         new("Interestelar", "Filme", "Ficção científica", "2014", "Uma equipe viaja pelo espaço em busca de um futuro para a humanidade."),
         new("A Origem", "Filme", "Suspense", "2010", "Um especialista invade sonhos para realizar uma missão impossível."),
         new("Stranger Things", "Série", "Mistério", "2016", "Um grupo de amigos encontra fenômenos sobrenaturais em sua cidade."),
@@ -206,7 +210,12 @@ public partial class MainWindow : Window
             grid.Children.Add(arrow);
 
             card.Child = grid;
-            card.MouseLeftButtonUp += (_, _) => OpenDetails(item);
+            card.MouseLeftButtonUp += (_, _) =>
+            {
+                var playable = _officialVideos.FirstOrDefault(v => v.Show == item.Name);
+                if (playable is not null) OpenVideo(playable);
+                else OpenDetails(item);
+            };
             TitlesPanel.Children.Add(card);
         }
     }
@@ -232,7 +241,7 @@ public partial class MainWindow : Window
     {
         var viewer = new Window
         {
-            Title = video.Name,
+            Title = video.Name + " — AnimeFlix",
             Owner = this,
             Width = 1050,
             Height = 700,
@@ -244,28 +253,23 @@ public partial class MainWindow : Window
         };
 
         var layout = new DockPanel { Margin = new Thickness(16) };
-        var header = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 0, 0, 12) };
-        var heading = new StackPanel();
-        heading.Children.Add(new TextBlock { Text = video.Name, FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
-        heading.Children.Add(new TextBlock { Text = video.Language + " • Player oficial do YouTube", FontSize = 12, Foreground = Brushes.LightGray, Margin = new Thickness(0, 4, 0, 0) });
-        DockPanel.SetDock(heading, Dock.Left);
-        header.Children.Add(heading);
-
-        var openButton = new Button
+        var heading = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
+        heading.Children.Add(new TextBlock
         {
-            Content = "Abrir no YouTube",
-            Padding = new Thickness(12, 8, 12, 8),
-            Background = new SolidColorBrush(Color.FromRgb(117, 70, 200)),
-            Foreground = Brushes.White,
-            BorderThickness = new Thickness(0),
-            Margin = new Thickness(12, 0, 0, 0),
-            Cursor = Cursors.Hand
-        };
-        openButton.Click += (_, _) => Process.Start(new ProcessStartInfo("https://www.youtube.com/watch?v=" + video.VideoId) { UseShellExecute = true });
-        DockPanel.SetDock(openButton, Dock.Right);
-        header.Children.Add(openButton);
-        DockPanel.SetDock(header, Dock.Top);
-        layout.Children.Add(header);
+            Text = video.Name,
+            FontSize = 20,
+            FontWeight = FontWeights.Bold,
+            Foreground = Brushes.White
+        });
+        heading.Children.Add(new TextBlock
+        {
+            Text = video.Language + " • Reproduzindo dentro do AnimeFlix",
+            FontSize = 12,
+            Foreground = Brushes.LightGray,
+            Margin = new Thickness(0, 4, 0, 0)
+        });
+        DockPanel.SetDock(heading, Dock.Top);
+        layout.Children.Add(heading);
 
         var webView = new WebView2();
         layout.Children.Add(webView);
@@ -276,13 +280,22 @@ public partial class MainWindow : Window
             try
             {
                 await webView.EnsureCoreWebView2Async();
-                webView.Source = new Uri("https://www.youtube.com/embed/" + video.VideoId + "?playsinline=1&rel=0");
+                webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+                webView.CoreWebView2.NewWindowRequested += (_, args) =>
+                {
+                    args.Handled = true;
+                    if (Uri.TryCreate(args.Uri, UriKind.Absolute, out var target))
+                        webView.Source = target;
+                };
+                webView.Source = new Uri(
+                    "https://www.youtube.com/embed/" + video.VideoId +
+                    "?autoplay=1&playsinline=1&controls=1&rel=0&fs=1");
             }
             catch
             {
                 MessageBox.Show(
-                    "Não foi possível iniciar o player integrado. Confira se o Microsoft Edge WebView2 Runtime está instalado. Você também pode abrir o vídeo no YouTube.",
-                    "Player indisponível", MessageBoxButton.OK, MessageBoxImage.Information);
+                    "O player interno não conseguiu carregar este vídeo. Esse episódio pode ter a reprodução incorporada bloqueada pelo canal. Tente outro episódio da lista.",
+                    "Vídeo indisponível no player", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         };
         viewer.ShowDialog();
