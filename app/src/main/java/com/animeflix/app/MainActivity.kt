@@ -278,11 +278,9 @@ private fun OfficialYouTubePlayer(videoId: String, modifier: Modifier = Modifier
                     view: WebView?,
                     request: android.webkit.WebResourceRequest?
                 ): Boolean {
-                    val host = request?.url?.host.orEmpty()
-                    // Keep YouTube player navigation inside this WebView; never launch another app.
-                    return host.isNotEmpty() && host != "youtube.com" &&
-                        !host.endsWith(".youtube.com") && host != "youtube-nocookie.com" &&
-                        !host.endsWith(".youtube-nocookie.com")
+                    val scheme = request?.url?.scheme.orEmpty()
+                    // Keep all web navigation inside AnimeFlix; block intent:// and other app-launch schemes.
+                    return scheme != "http" && scheme != "https"
                 }
             }
             android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
